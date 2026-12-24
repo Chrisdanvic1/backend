@@ -1,11 +1,20 @@
 import app from "./app.js";
-// eslint-disable-next-line no-unused-vars
 import { common } from "./config/env.js";
 import connectToDatabse from "./mongodb/mongodb.js";
 
-const PORT = process.env.PORT || 5500;
+const PORT = common.PORT || 5500;
 
-app.listen(PORT, async () => {
-  await connectToDatabse();
-  console.log(`server working at port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectToDatabse();
+
+    app.listen(PORT, () => {
+      console.log(`Server working at port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();

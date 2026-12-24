@@ -3,6 +3,7 @@ import User from "../model/user.model.js";
 export const requireAuth = async (req, res, next) => {
   try {
     const userId = req.session?.userId;
+
     if (!userId) {
       return res.status(401).json({
         success: false,

@@ -25,6 +25,11 @@ const userSchema = new mongoose.Schema(
       maxLength: 15,
     },
 
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
     phoneVerified: {
       type: Boolean,
       default: false,
@@ -49,6 +54,16 @@ const userSchema = new mongoose.Schema(
     },
   },
   { timestamps: true },
+);
+
+userSchema.index(
+  { authProvider: 1, providerId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      providerId: { $type: "string" },
+    },
+  },
 );
 
 userSchema.index(
