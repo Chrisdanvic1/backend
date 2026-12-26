@@ -9,12 +9,12 @@ const swaggerDocument = {
 
   servers: [
     {
-      url: "http://localhost:5500",
-      description: "Local development server",
-    },
-    {
       url: "https://kolocart-backend.onrender.com",
       description: "Production server (Render)",
+    },
+    {
+      url: "http://localhost:5500",
+      description: "Local development server",
     },
   ],
 
