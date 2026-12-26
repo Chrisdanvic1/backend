@@ -8,6 +8,9 @@ import userRouter from "./routes/user.routes.js";
 import { common } from "./config/env.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 
+import swaggerUi from "swagger-ui-express";
+import swaggerDocument from "./config/swagger.js";
+
 const app = express();
 
 app.set("trust proxy", 1);
@@ -42,6 +45,17 @@ app.use(
 app.get("/", (req, res) => {
   res.send("Kolo Cart");
 });
+
+app.use(
+  "/api/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
+    swaggerOptions: {
+      withCredentials: true,
+      persistAuthorization: true,
+    },
+  }),
+);
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/user", userRouter);

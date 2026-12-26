@@ -24,7 +24,7 @@ import {
 const authRouter = Router();
 
 authRouter.get("/", (req, res) => {
-  res.json({ message: "Hi" });
+  res.json({ message: "Kolo Cart Authentication" });
 });
 
 authRouter.get("/me", requireAuth, (req, res) => {

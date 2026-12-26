@@ -28,6 +28,13 @@ export const sendVerificationEmail = async (email, fullName, otp) => {
   let response;
 
   try {
+    console.log("Brevo configuration check:", {
+      keyExists: Boolean(common.BREVO_API_KEY),
+      keyLength: common.BREVO_API_KEY?.length,
+      correctPrefix: common.BREVO_API_KEY?.startsWith("xkeysib-"),
+      senderEmail: common.BREVO_SENDER_EMAIL,
+    });
+
     response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
@@ -76,7 +83,11 @@ export const sendVerificationEmail = async (email, fullName, otp) => {
   }
 
   if (!response.ok) {
-    console.error("Brevo request failed:", response.status);
+    console.error("Brevo request failed:", {
+      status: response.status,
+      response: data,
+    });
+
     throw new Error("Unable to send verification email.");
   }
 
