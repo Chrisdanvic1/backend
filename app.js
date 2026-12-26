@@ -18,6 +18,7 @@ app.set("trust proxy", 1);
 const allowedOrigins = [
   common.CLIENT_URL,
   "https://kolo-cart.vercel.app",
+  "http://localhost:5173",
 ].filter(Boolean);
 
 app.use(
