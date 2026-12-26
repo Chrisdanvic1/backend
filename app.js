@@ -15,9 +15,14 @@ const app = express();
 
 app.set("trust proxy", 1);
 
+const allowedOrigins = [
+  common.CLIENT_URL,
+  "https://kolo-cart.vercel.app",
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: common.CLIENT_URL,
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
