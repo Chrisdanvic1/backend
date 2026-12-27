@@ -172,19 +172,25 @@ export const googleAuthCallback = async (req, res, next) => {
       req.session.save((sessionError) => {
         if (sessionError) return next(sessionError);
 
-        return res.status(200).json({
-          success: true,
-          message: "Google sign-in successful.",
-          data: {
-            user: {
-              id: user._id,
-              fullName: user.fullName,
-              email: user.email,
-              authProvider: user.authProvider,
-              phoneVerified: user.phoneVerified,
+        // Local testing: return JSON
+        if (!common.IS_PRODUCTION) {
+          return res.status(200).json({
+            success: true,
+            message: "Google sign-in successful.",
+            data: {
+              user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                authProvider: user.authProvider,
+                phoneVerified: user.phoneVerified,
+              },
             },
-          },
-        });
+          });
+        }
+
+        // Production: redirect to frontend home
+        return res.redirect(`${common.CLIENT_URL}/home`);
       });
     });
   } catch (error) {
