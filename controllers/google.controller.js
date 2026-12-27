@@ -190,7 +190,7 @@ export const googleAuthCallback = async (req, res, next) => {
         }
 
         // Production: redirect to frontend home
-        return res.redirect(`${common.CLIENT_URL}/home`);
+        return res.redirect(`${common.CLIENT_URL}/location`);
       });
     });
   } catch (error) {
