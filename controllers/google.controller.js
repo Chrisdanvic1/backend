@@ -3,7 +3,7 @@ import { oauth2Client } from "../libs/oauth2Client.js";
 import { googleAuthCreds, common } from "../config/env.js";
 import User from "../model/user.model.js";
 
-export const googleAuth = (req, res) => {
+export const googleAuth = (req, res, next) => {
   const state = crypto.randomBytes(32).toString("hex");
 
   req.session.state = state;
@@ -15,7 +15,11 @@ export const googleAuth = (req, res) => {
     prompt: "select_account",
   });
 
-  res.redirect(authorizationUrl);
+  req.session.save((error) => {
+    if (error) return next(error);
+
+    res.redirect(authorizationUrl);
+  });
 };
 
 export const googleAuthCallback = async (req, res, next) => {
@@ -29,6 +33,13 @@ export const googleAuthCallback = async (req, res, next) => {
     }
 
     if (!code || !state || state !== req.session.state) {
+      console.log("Google OAuth session check:", {
+        sessionID: Boolean(req.sessionID),
+        sessionExists: Boolean(req.session),
+        savedStateExists: Boolean(req.session?.state),
+        returnedStateExists: Boolean(state),
+        stateMatches: state === req.session?.state,
+      });
       return res.status(400).json({
         success: false,
         message: "Invalid Google authentication state.",
@@ -69,15 +80,79 @@ export const googleAuthCallback = async (req, res, next) => {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check whether this Google identity is already linked.
     let user = await User.findOne({
-      authProvider: "Google",
       providerId: sub,
     });
 
+    // If not linked, look for an existing account using the email.
+    if (!user) {
+      const existingUser = await User.findOne({
+        email: normalizedEmail,
+      });
+
+      if (existingUser) {
+        // The account must have a verified email.
+        if (!existingUser.emailVerified) {
+          return res.status(403).json({
+            success: false,
+            message: "Please verify your email before linking Google.",
+          });
+        }
+
+        // Prevent linking an account to a different Google identity.
+        if (existingUser.providerId && existingUser.providerId !== sub) {
+          return res.status(409).json({
+            success: false,
+            message: "This account is linked to another Google account.",
+          });
+        }
+
+        // Atomically link Google to the existing account.
+        if (!existingUser.providerId) {
+          user = await User.findOneAndUpdate(
+            {
+              _id: existingUser._id,
+              providerId: null,
+              emailVerified: true,
+            },
+            {
+              $set: {
+                providerId: sub,
+              },
+            },
+            {
+              new: true,
+              runValidators: true,
+            },
+          );
+
+          // Another request may have linked it first.
+          if (!user) {
+            user = await User.findOne({
+              providerId: sub,
+            });
+
+            if (!user) {
+              return res.status(409).json({
+                success: false,
+                message: "Account linking conflict. Please try again.",
+              });
+            }
+          }
+        } else {
+          user = existingUser;
+        }
+      }
+    }
+
+    // Create an account only if no existing account was found.
     if (!user) {
       user = await User.create({
         fullName: name?.trim() || "Google User",
-        email: email.trim().toLowerCase(),
+        email: normalizedEmail,
         emailVerified: true,
         authProvider: "Google",
         providerId: sub,
