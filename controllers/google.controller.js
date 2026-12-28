@@ -31,7 +31,6 @@ export const googleAuthCallback = async (req, res, next) => {
         `${common.CLIENT_URL}/login?error=google_auth_failed`,
       );
     }
-
     if (!code || !state || state !== req.session.state) {
       console.log("Google OAuth session check:", {
         sessionID: Boolean(req.sessionID),
@@ -40,12 +39,18 @@ export const googleAuthCallback = async (req, res, next) => {
         returnedStateExists: Boolean(state),
         stateMatches: state === req.session?.state,
       });
+
+      if (common.IS_PRODUCTION) {
+        return res.redirect(
+          `${common.CLIENT_URL}/login?error=google_auth_failed`,
+        );
+      }
+
       return res.status(400).json({
         success: false,
         message: "Invalid Google authentication state.",
       });
     }
-
     delete req.session.state;
 
     const { tokens } = await oauth2Client.getToken(code);
