@@ -13,6 +13,17 @@ import swaggerDocument from "./config/swagger.js";
 
 const app = express();
 
+// Health check endpoint for uptime monitoring
+app.all("/health", (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return res.sendStatus(405);
+  }
+
+  res.status(200).json({
+    status: "ok",
+  });
+});
+
 app.set("trust proxy", 1);
 
 const allowedOrigins = [
